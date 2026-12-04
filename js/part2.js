@@ -124,3 +124,53 @@ P("z_close","p2_close",()=>{
   tacct("繰越利益剰余金",[["3/31","次期繰越","[[3]]"]],[["4/1","前期繰越",cm(re0)],["3/31","損益","[[4]]"]]);
   return fill("z_close","p2_close",q,[B(T),SL("繰越利益剰余金",["繰越利益剰余金","資本金","次期繰越","損益","利益準備金"]),B(ni),B(re0+ni),B(ni)],
   `税引前当期純利益＝収益 ${cm(sales+fee)}−費用 ${cm(cogs+sal+rent+dep)}＝${yen(pre)}。法人税等 ${yen(T)}、当期純利益 ${yen(ni)} を繰越利益剰余金へ振り替える。次期繰越 ${cm(re0)}＋${cm(ni)}＝${yen(re0+ni)}。`,{pts:10});});
+
+// ---------- 勘定記入：備品と減価償却累計額（期中取得・月割） ----------
+P("f_dep","p2_fixed",()=>{
+  const n=pick([4,5,8]),C1=n*R(60000,200000,10000),y=ri(1,n-2),A1=C1/n*y,X2=n*12*R(2000,10000,1000),mm=ri(2,10),depOld=C1/n,depNew=X2/n*(12-mm+1)/12,dep=depOld+depNew;
+  const md=`${(mm+3-1)%12+1}/1`;
+  const q=`当社（会計期間4月1日〜3月31日）は備品を定額法（残存価額ゼロ、耐用年数 ${n}年）、間接法で償却している。期首の備品 ${yen(C1)}（前期以前に取得）に加え、当期の${mName(mm)}1日に備品 ${yen(X2)} を購入し、代金は月末払いとした。期中取得分は月割で償却する。空欄を答えなさい。`+
+   tacct("備品",[["4/1","前期繰越",cm(C1)],[md,"未払金",cm(X2)]],[["3/31","次期繰越","[[0]]"]])+
+   tacct("備品減価償却累計額",[["3/31","次期繰越","[[3]]"]],[["4/1","前期繰越",cm(A1)],["3/31","[[1]]","[[2]]"]])+
+   `<p>期中に取得した備品の期末の帳簿価額 [[4]] 円</p>`;
+  return fill("f_dep","p2_fixed",q,[B(C1+X2),SL("減価償却費",["減価償却費","備品","損益","未払金","次期繰越"]),B(dep),B(A1+dep),B(X2-depNew)],
+  `備品の次期繰越＝${cm(C1)}＋${cm(X2)}＝${yen(C1+X2)}（取得原価のまま。間接法なので減らさない）。減価償却費：期首分 ${cm(C1)}÷${n}＝${yen(depOld)}、期中取得分 ${cm(X2)}÷${n}×${12-mm+1}/12＝${yen(depNew)}、合計 ${yen(dep)}。累計額の次期繰越＝${cm(A1)}＋${cm(dep)}＝${yen(A1+dep)}。期中取得分の帳簿価額＝${cm(X2)}−${cm(depNew)}＝${yen(X2-depNew)}。`,{pts:10});});
+
+// ---------- 補助元帳：売掛金元帳／買掛金元帳 ----------
+P("k_books","p2_ledger",()=>{
+  const sell=Math.random()<.6,who=shop(),b0=R(100000,400000,1000),x1=R(100000,400000,1000),rt=R(5000,40000,1000),y=R(100000,b0+x1-rt-20000,1000),x2=R(50000,300000,1000);
+  const [book,inc,ret,pay]=sell?["売掛金元帳","売上","返品","普通預金に振込み"]:["買掛金元帳","仕入","返品","普通預金から支払い"];
+  const rows=[["1","前月繰越",sell?b0:"",sell?"":b0],["6",inc,sell?x1:"",sell?"":x1],["10",ret,sell?"":rt,sell?rt:""],["15",pay,sell?"":y,sell?y:""],["22",inc,sell?x2:"",sell?"":x2]];
+  let bal=0;const bals=rows.map(r=>{bal+=sell?((r[2]||0)-(r[3]||0)):((r[3]||0)-(r[2]||0));return bal;});
+  const end=bals[4],totD=sum(rows.map(r=>r[2]||0))+(sell?0:end),totC=sum(rows.map(r=>r[3]||0))+(sell?end:0);
+  const tbl=`<table class="qt ldg"><caption>${book}（${who}）</caption><colgroup><col style="width:9%"><col style="width:27%"><col style="width:21%"><col style="width:21%"><col style="width:22%"></colgroup><tr><th>日</th><th>摘要</th><th>借方</th><th>貸方</th><th>残高</th></tr>${rows.map((r,i)=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]===""?"":cm(r[2])}</td><td class="num">${r[3]===""?"":cm(r[3])}</td><td class="num">${i===2?"[[0]]":i===4?"[[1]]":cm(bals[i])}</td></tr>`).join("")}<tr><td>31</td><td>次月繰越</td><td class="num">${sell?"":"[[2]]"}</td><td class="num">${sell?"[[2]]":""}</td><td></td></tr><tr class="tot"><td></td><td>合計</td><td class="num">[[3]]</td><td class="num">${cm(sell?totC:totD)}</td><td></td></tr></table>`;
+  const q=`次の${who}に対する${sell?"売掛金":"買掛金"}の取引を${book}に記入した。空欄の金額を答えなさい。${tbl}<p>月末に${who}${sell?"から受け取る":"に支払う"}べき残高は総勘定元帳の${sell?"売掛金":"買掛金"}勘定のうちいくらか。[[4]] 円</p>`;
+  return fill("k_books","p2_ledger",q,[B(bals[2]),B(bals[4]),B(end),B(sell?totD:totC),B(end)],
+  `${sell?"売掛金は借方で増え、貸方（返品・回収）で減る":"買掛金は貸方で増え、借方（返品・支払い）で減る"}。10日の残高 ${yen(bals[2])}、22日の残高 ${yen(end)}。次月繰越は残高と同額を反対側に書いて締め切る。合計は借方・貸方とも ${yen(sell?totD:totC)}。`,{pts:10});});
+
+// ---------- 伝票と仕訳日計表 ----------
+P("k_slip","p2_nikkei",()=>{
+  const a1=R(30000,150000,1000),a2=R(20000,100000,1000),b1=R(30000,120000,1000),b2=R(3000,20000,1000),c1=R(50000,200000,1000),c2=R(50000,200000,1000);
+  const slips=`<ul class="lst"><li>入金伝票：売掛金 ${cm(a1)}</li><li>入金伝票：売上 ${cm(a2)}</li><li>出金伝票：買掛金 ${cm(b1)}</li><li>出金伝票：消耗品費 ${cm(b2)}</li><li>振替伝票：(借)売掛金 ${cm(c1)} (貸)売上 ${cm(c1)}</li><li>振替伝票：(借)仕入 ${cm(c2)} (貸)買掛金 ${cm(c2)}</li></ul>`;
+  const tot=a1+a2+b1+b2+c1+c2;
+  const q=`本日作成した伝票は次のとおりである。仕訳日計表の空欄を答えなさい。${slips}<table class="qt"><caption>仕訳日計表</caption><tr><th>借方</th><th>勘定科目</th><th>貸方</th></tr>
+  <tr><td>[[0]]</td><td>現金</td><td>[[1]]</td></tr><tr><td>[[2]]</td><td>売掛金</td><td>${cm(a1)}</td></tr><tr><td>${cm(b1)}</td><td>買掛金</td><td>${cm(c2)}</td></tr><tr><td></td><td>売上</td><td>[[3]]</td></tr><tr><td>${cm(c2)}</td><td>仕入</td><td></td></tr><tr><td>${cm(b2)}</td><td>消耗品費</td><td></td></tr><tr class="tot"><td>[[4]]</td><td>合計</td><td>${cm(tot)}</td></tr></table>`;
+  return fill("k_slip","p2_nikkei",q,[B(a1+a2),B(b1+b2),B(c1),B(a2+c1),B(tot)],
+  `入金伝票は (借)現金、出金伝票は (貸)現金。現金 借方 ${cm(a1)}＋${cm(a2)}＝${yen(a1+a2)}、貸方 ${cm(b1)}＋${cm(b2)}＝${yen(b1+b2)}。売上は入金伝票 ${cm(a2)} と振替伝票 ${cm(c1)} の合計 ${yen(a2+c1)}。借方合計と貸方合計は一致する（${yen(tot)}）。`,{pts:10});});
+
+// ---------- 合計残高試算表の作成 ----------
+P("k_tb","p2_tbmake",()=>{
+  const op={"現金":R(100000,300000,1000),"普通預金":R(500000,1500000,1000),"売掛金":R(300000,800000,1000),"繰越商品":R(100000,300000,1000),"備品":R(200000,600000,10000),"買掛金":R(200000,600000,1000),"借入金":R(300000,800000,100000)};
+  const a=R(50000,200000,1000),b=R(300000,900000,1000),c=R(200000,op["売掛金"]+b-100000,1000),d=R(300000,700000,1000),e=R(150000,op["買掛金"]+d-100000,1000),f=R(200000,400000,10000),g=R(50000,120000,1000);
+  const TR=[["現金","売上",a,"商品を売り上げ、代金は現金で受け取った"],["売掛金","売上",b,"商品を掛けで売り上げた"],["普通預金","売掛金",c,"売掛金が普通預金に振り込まれた"],["仕入","買掛金",d,"商品を掛けで仕入れた"],["買掛金","普通預金",e,"買掛金を普通預金から支払った"],["給料","普通預金",f,"給料を普通預金から支払った"],["支払家賃","現金",g,"家賃を現金で支払った"]];
+  const drA=["現金","普通預金","売掛金","繰越商品","備品","仕入","給料","支払家賃"];
+  const T={};const add=(k,side,v)=>{T[k]=T[k]||[0,0];T[k][side]+=v;};
+  for(const[k,v]of Object.entries(op))add(k,drA.includes(k)?0:1,v);
+  const eqT=sum(Object.entries(op).map(([k,v])=>drA.includes(k)?v:-v));add("資本金",1,eqT);
+  for(const[dr,cr,v]of TR){add(dr,0,v);add(cr,1,v);}
+  if(T["普通預金"][0]-T["普通預金"][1]<=0)return P2.find(x=>x.k==="p2_tbmake").fn();
+  const bal=k=>Math.abs(T[k][0]-T[k][1]),total=sum(Object.values(T).map(x=>x[0]));
+  const q=`前月末の残高は、現金 ${yen(op["現金"])}・普通預金 ${yen(op["普通預金"])}・売掛金 ${yen(op["売掛金"])}・繰越商品 ${yen(op["繰越商品"])}・備品 ${yen(op["備品"])}・買掛金 ${yen(op["買掛金"])}・借入金 ${yen(op["借入金"])}・資本金 ${yen(eqT)} だった。当月の取引（合計）は次のとおり。<ol class="lst">${TR.map(t=>`<li>${t[3]}：${yen(t[2])}</li>`).join("")}</ol>月末の合計残高試算表について答えなさい。
+  <table class="qt"><tr><th>項目</th><th>金額</th></tr><tr><td>現金の残高</td><td>[[0]]</td></tr><tr><td>普通預金の借方合計</td><td>[[1]]</td></tr><tr><td>売掛金の残高</td><td>[[2]]</td></tr><tr><td>買掛金の貸方合計</td><td>[[3]]</td></tr><tr><td>買掛金の残高</td><td>[[4]]</td></tr><tr><td>合計欄（借方合計＝貸方合計）</td><td>[[5]]</td></tr></table>`;
+  return fill("k_tb","p2_tbmake",q,[B(bal("現金")),B(T["普通預金"][0]),B(bal("売掛金")),B(T["買掛金"][1]),B(bal("買掛金")),B(total)],
+  `合計欄は前月末の残高に当月の増減をそれぞれ足す。現金 ${cm(op["現金"])}＋${cm(a)}−${cm(g)}＝${yen(bal("現金"))}。普通預金の借方合計 ${cm(op["普通預金"])}＋${cm(c)}＝${yen(T["普通預金"][0])}。売掛金 ${cm(op["売掛金"])}＋${cm(b)}−${cm(c)}＝${yen(bal("売掛金"))}。買掛金の貸方合計 ${cm(op["買掛金"])}＋${cm(d)}＝${yen(T["買掛金"][1])}、残高 ${yen(bal("買掛金"))}。合計欄 ${yen(total)}。`,{pts:10});});

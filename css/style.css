@@ -168,3 +168,10 @@ h1{padding-right:80px}
 .mcalc{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;vertical-align:middle;margin-right:4px}
 .tac{table-layout:fixed}.tac td input.bl{width:100%;padding:6px 4px;font-size:14px}.tac td select.bl{width:100%;max-width:100%;font-size:12.5px;padding:5px 2px}.tac td{word-break:keep-all;overflow-wrap:anywhere}
 .tac .corr,.fillq td .corr{display:block;margin:2px 0 0;text-align:right}
+/* ---- 証ひょう ---- */
+.doc{border:1.5px solid var(--sub);border-radius:8px;padding:10px 10px 4px;margin:10px 0;background:var(--bg)}
+.doct{text-align:center;font-weight:800;letter-spacing:.3em;font-size:15px;margin-bottom:6px}
+.docm{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.docb{font-size:15px;margin:6px 0 8px}
+.doc .qt td,.doc .qt th{font-size:12.5px;padding:4px 3px}
+.ldg{table-layout:fixed}.ldg td{font-size:12px;padding:4px 2px}.ldg td input.bl{width:100%;padding:5px 3px;font-size:13.5px}.ldg .corr{display:block;text-align:right}

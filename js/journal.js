@@ -283,3 +283,33 @@ J("k_basic","correct",()=>{const x=R(50000,300000,1000),s=shop();
 
 // 金額の条件が合わなかったときの代わり
 function JG_fallback(){return JG.find(g=>g.k==="cash_check").fn();}
+
+// ---------- 証ひょうから仕訳（請求書・領収書・通帳・旅費報告書） ----------
+const ITEMS=[["ボールペン（箱）",3000],["コピー用紙（箱）",4000],["タオル",800],["マグカップ",1200],["Tシャツ",1500],["ノート",300],["文具セット",2500]];
+function docTable(title,to,from,rows,foot){
+  return `<div class="doc"><div class="doct">${title}</div><div class="docm"><span>${to} 御中</span><span>${from}</span></div><table class="qt"><tr><th>品名</th><th>数量</th><th>単価</th><th>金額</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${cm(r[2])}</td><td class="num">${cm(r[1]*r[2])}</td></tr>`).join("")}${foot.map(f=>`<tr><td colspan="3" class="num">${f[0]}</td><td class="num">${cm(f[1])}</td></tr>`).join("")}</table></div>`;
+}
+function docItems(){const its=shuffle(ITEMS).slice(0,ri(2,3));return its.map(([n,p])=>[n,pick([10,20,30,40,50,100]),p]);}
+J("k_slip","sh_inv_in",()=>{const s=shop(),rows=docItems(),sub=sum(rows.map(r=>r[1]*r[2])),tax=sub/10;
+ return je("k_slip","sh_inv_in",`商品を仕入れ、品物とともに次の請求書を受け取った。代金は後日支払う。なお、消費税は税抜方式で処理する。${docTable("請求書","当社",s,rows,[["小計",sub],["消費税（10%）",tax],["合計",sub+tax]])}`,
+ [["仕入",sub],["仮払消費税",tax]],[["買掛金",sub+tax]],["仮受消費税","未払金","売上","消耗品費","租税公課"],`受け取った請求書は仕入側。商品の代金は税抜 ${yen(sub)} が仕入、消費税 ${yen(tax)} は仮払消費税、支払う合計 ${yen(sub+tax)} が買掛金（商品なので未払金ではない）。`);});
+J("k_slip","sh_inv_out",()=>{const s=shop(),rows=docItems(),sub=sum(rows.map(r=>r[1]*r[2])),tax=sub/10;
+ return je("k_slip","sh_inv_out",`商品を売り上げ、品物とともに次の請求書（控）の原本を${s}に発送した。代金は後日受け取る。なお、消費税は税抜方式で処理する。${docTable("請求書（控）",s,"当社",rows,[["小計",sub],["消費税（10%）",tax],["合計",sub+tax]])}`,
+ [["売掛金",sub+tax]],[["売上",sub],["仮受消費税",tax]],["仮払消費税","未収入金","仕入","前受金"],`当社が発行した請求書の控えなので売上側。売上は税抜 ${yen(sub)}、消費税 ${yen(tax)} は仮受消費税、受け取る合計 ${yen(sub+tax)} が売掛金。`);});
+J("k_slip","sh_receipt",()=>{const it=pick([["タクシー代","旅費交通費","交通"],["事務用の文房具代","消耗品費","文具"],["インターネット利用料","通信費","通信"],["収入印紙代","租税公課","印紙"]]),x=R(1200,30000,100);
+ return je("k_slip","sh_receipt",`従業員が業務のために次の支払いを現金で行い、領収書を受け取った（消費税は考慮しない）。<div class="doc"><div class="doct">領収書</div><div class="docm"><span>当社 様</span></div><p class="docb">金額 ${yen(x)}<br>但し ${it[0]}として</p></div>`,
+ [[it[1],x]],[["現金",x]],["旅費交通費","消耗品費","通信費","租税公課","仮払金","未払金"],`領収書の但し書きから内容を読み取る。${it[0]}は${it[1]}。`);});
+J("k_slip","sh_bank",()=>{const s=shop(),kind=pick(["in","fee","den"]),x=R(100000,500000,1000),f=pick([220,330,440,660]);
+ const L=kind==="in"?[[`振込 ${s}`,"",x]]:kind==="fee"?[[`振込 ${s}`,x,""],["振込手数料",f,""]]:[["電子記録債務 決済",x,""]];
+ const book=kind==="den"?"当座勘定照合表":"普通預金通帳",acc=kind==="den"?"当座預金":"普通預金";
+ const tbl=`<div class="doc"><div class="doct">${book}（抜粋）</div><table class="qt"><tr><th>摘要</th><th>お支払金額</th><th>お預り金額</th></tr>${L.map(r=>`<tr><td>${r[0]}</td><td class="num">${r[1]===""?"":cm(r[1])}</td><td class="num">${r[2]===""?"":cm(r[2])}</td></tr>`).join("")}</table></div>`;
+ if(kind==="in")return je("k_slip","sh_bank",`${book}に次の記載があった。${s}は当社の得意先で、売掛金の回収である。${tbl}`,[[acc,x]],[["売掛金",x]],["売上","前受金","買掛金","受取手数料"],`お預り（入金）なので${acc}の増加。得意先からの入金は売掛金の回収。`);
+ if(kind==="fee")return je("k_slip","sh_bank",`${book}に次の記載があった。${s}は当社の仕入先で、買掛金の支払いである。振込手数料は当社負担。${tbl}`,[["買掛金",x],["支払手数料",f]],[[acc,x+f]],["仕入","未払金","支払利息","雑損"],`お支払（出金）は${acc}の減少。仕入先への振込は買掛金の支払い、手数料 ${yen(f)} は支払手数料。`);
+ return je("k_slip","sh_bank",`${book}に次の記載があった。${tbl}`,[["電子記録債務",x]],[[acc,x]],["電子記録債権","買掛金","支払手形","普通預金"],`電子記録債務の支払期日に当座預金から決済された。`);});
+J("k_slip","sh_travel",()=>{const a=R(5000,30000,100),b=R(8000,20000,1000),c=R(1000,6000,100),T=a+b+c,P=Math.ceil(T/10000)*10000+pick([-10000,0,10000]);if(P<=0)return JG_fallback();
+ const d=[["旅費交通費",T]],cr=[["仮払金",P]];if(P>T)d.push(["現金",P-T]);else if(P<T)cr.push(["現金",T-P]);
+ return je("k_slip","sh_travel",`出張から戻った従業員から次の旅費交通費等報告書を受け取り、概算払いしていた ${yen(P)} との差額を現金で精算した。<div class="doc"><div class="doct">旅費交通費等報告書</div><table class="qt"><tr><th>移動先・内容</th><th>金額</th></tr><tr><td>電車（往復）</td><td class="num">${cm(a)}</td></tr><tr><td>宿泊</td><td class="num">${cm(b)}</td></tr><tr><td>タクシー</td><td class="num">${cm(c)}</td></tr><tr class="tot"><td>合計</td><td class="num">${cm(T)}</td></tr></table></div>`,
+ d,cr,["前払金","未払金","立替金","仮受金"],`宿泊費も含めて旅費交通費 ${yen(T)}。仮払金 ${yen(P)} を消し、${P>T?`余り ${yen(P-T)} は現金で戻る`:P<T?`不足 ${yen(T-P)} を現金で支払う`:"差額なし"}。`);});
+J("f_buy","sh_fixed",()=>{const s=shop(),x=R(100000,400000,1000),dl=R(2000,8000,1000),st=R(5000,20000,1000);
+ return je("f_buy","sh_fixed",`事務用のパソコンを購入し、次の請求書を受け取った。代金は月末に支払う（消費税は考慮しない）。<div class="doc"><div class="doct">請求書</div><div class="docm"><span>当社 御中</span><span>${s}</span></div><table class="qt"><tr><th>品名</th><th>金額</th></tr><tr><td>ノートパソコン</td><td class="num">${cm(x)}</td></tr><tr><td>配送料</td><td class="num">${cm(dl)}</td></tr><tr><td>セッティング費用</td><td class="num">${cm(st)}</td></tr><tr class="tot"><td>合計</td><td class="num">${cm(x+dl+st)}</td></tr></table></div>`,
+ [["備品",x+dl+st]],[["未払金",x+dl+st]],["買掛金","発送費","支払手数料","消耗品費","仕入"],`配送料・セッティング費用は付随費用なので取得原価に含める：${yen(x+dl+st)}。商品ではないので未払金。`);});
