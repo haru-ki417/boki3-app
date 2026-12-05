@@ -1,6 +1,6 @@
 // オフラインで使うためのサービスワーカー
 // まず保存してある版を表示し、つながっていれば裏で最新版を取りに行く（次に開いたときに新しい版になる）
-const CACHE = "boki3-v2";
+const CACHE = "boki3-v3";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/style.css", "./js/util.js", "./js/topics.js", "./js/journal.js", "./js/part2.js", "./js/part3.js", "./js/questions.js", "./js/widgets.js", "./js/app.js",
