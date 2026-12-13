@@ -1,0 +1,132 @@
+/* 簿記3級 スマホ演習 ― デザイン
+   テーマ：「帳簿」
+   色：帳簿の生成り紙（paper）、表紙の緑の布（cover）、箔押しの金（gold）、朱の罫線と印（shu）、記帳の藍インク（ai）
+   書体：見出しは明朝、本文は端末の日本語ゴシック、金額は DM Serif Display（同梱・OFL） */
+@font-face{font-family:"DM Serif Display";font-weight:400;font-display:swap;src:url(../fonts/dm-serif-display-latin-400-normal.woff2) format("woff2")}
+:root{
+  --bg:#f3eddd;--card:#fffcf3;--ink:#22231f;--sub:#6c6656;--line:#e2d8bf;
+  --cover:#1f4a37;--cover2:#163829;--gold:#c9a55a;--gold2:#e7cf8e;--shu:#c23b2c;--ai:#2f4f7a;
+  --accent:#24563f;--accent-soft:#e3ecdf;--ok:#24563f;--ok-soft:#e6efe0;--ng:#c23b2c;--ng-soft:#f8e6dd;
+  --rule:rgba(47,79,122,.11);
+  --mincho:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP","Noto Serif CJK JP","Shippori Mincho",serif;
+  --fig:"DM Serif Display","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  --shadow:0 1px 0 rgba(80,60,20,.06),0 10px 22px -16px rgba(60,45,10,.45);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#121915;--card:#1b231e;--ink:#ece6d6;--sub:#a59e8b;--line:#2f3a32;
+  --cover:#10291e;--cover2:#0b1f16;--gold:#d8b76a;--gold2:#ecd79f;--shu:#e46a58;--ai:#8fb0dc;
+  --accent:#8fcaa6;--accent-soft:#1f3227;--ok:#8fcaa6;--ok-soft:#1a2f23;--ng:#f08a78;--ng-soft:#3a221d;
+  --rule:rgba(143,176,220,.07);
+  --shadow:0 1px 0 rgba(0,0,0,.3),0 10px 22px -14px rgba(0,0,0,.7);}}
+
+/* 生成りの紙に、うっすら紙すきのむら */
+body{background-color:var(--bg);background-image:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.55),transparent 60%),radial-gradient(90% 50% at 100% 100%,rgba(160,130,60,.08),transparent 70%);background-attachment:fixed}
+@media (prefers-color-scheme:dark){body{background-image:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.03),transparent 60%)}}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+.wrap{position:relative}
+
+/* ---- 見出し：ホームでは帳簿の表紙、ほかの画面では背表紙の帯 ---- */
+.wrap>h1{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 92px 10px 12px;border-radius:10px;
+  font-family:var(--mincho);font-size:16px;letter-spacing:.08em;color:var(--gold2);
+  background:repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.06) 0 2px,transparent 2px 4px),var(--cover);
+  box-shadow:inset 0 0 0 1px rgba(201,165,90,.35),var(--shadow)}
+.wrap>h1::before{content:"";flex:none;width:24px;height:24px;background:url(../img/mark.svg) center/contain no-repeat}
+.wrap:has(#home:not(.hide))>h1{display:block;min-height:188px;padding:22px 22px 20px;border-radius:6px 14px 14px 6px;font-size:25px;line-height:1.35;letter-spacing:.12em;
+  box-shadow:inset 10px 0 0 var(--cover2),inset 12px 0 0 rgba(201,165,90,.5),inset 0 0 0 7px var(--cover),inset 0 0 0 8px var(--gold),inset 0 0 0 11px var(--cover),inset 0 0 0 11.6px rgba(201,165,90,.6),var(--shadow);
+  background:url(../img/seal.svg) right 24px bottom 22px/62px no-repeat,
+    repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 4px),repeating-linear-gradient(-45deg,rgba(0,0,0,.07) 0 2px,transparent 2px 4px),
+    radial-gradient(130% 100% at 30% 0%,#2a5e47,var(--cover) 70%)}
+.wrap:has(#home:not(.hide))>h1::before{content:"JOURNAL & LEDGER";display:block;width:auto;height:auto;background:none;margin:6px 0 34px 14px;
+  font:400 13px/1 var(--fig);letter-spacing:.32em;color:var(--gold)}
+.wrap:has(#home:not(.hide))>h1::after{content:"仕訳帳・元帳 ― 第三級";display:block;margin:10px 0 0 14px;padding-top:8px;max-width:190px;
+  border-top:1px solid rgba(201,165,90,.55);font-size:11.5px;letter-spacing:.22em;color:rgba(231,207,142,.8)}
+.wrap:has(#home:not(.hide))>h1{text-indent:14px}
+/* 電卓はしおり紐のような金具のボタン */
+.fab{position:absolute;right:calc(26px + env(safe-area-inset-right));top:calc(25px + env(safe-area-inset-top));float:none;margin:0;z-index:3;padding:5px 14px;border-radius:999px;
+  background:linear-gradient(#ead08f,#b88f3e);color:#2b210b;font-family:var(--mincho);font-weight:700;letter-spacing:.12em;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 2px 6px rgba(0,0,0,.35)}
+.wrap:not(:has(#home:not(.hide)))>.fab{top:calc(24px + env(safe-area-inset-top));right:calc(26px + env(safe-area-inset-right));padding:3px 12px;font-size:13px}
+
+/* ---- タブ：帳簿の見出しラベル（インデックス） ---- */
+.tabs{gap:4px;margin-bottom:14px;padding:0 6px;border-bottom:1.5px solid var(--line);position:relative;z-index:1}
+.tab{border:1.5px solid var(--line);border-bottom:none;border-radius:10px 10px 0 0;background:color-mix(in srgb,var(--card) 55%,var(--bg));color:var(--sub);
+  font-family:var(--mincho);font-weight:700;letter-spacing:.12em;padding:9px 0 8px;margin-bottom:-1.5px;transform:translateY(3px);transition:transform .15s}
+.tab.on{background:var(--card);color:var(--shu);transform:none;box-shadow:inset 0 3px 0 var(--shu)}
+.tabs+div,.tabs~#home{margin-top:14px}
+
+/* ---- カード：帳簿の紙。左に朱の二重罫、横に藍の細罫 ---- */
+.card,.fbox,.rev{position:relative;border:1px solid var(--line);background-color:var(--card);box-shadow:var(--shadow)}
+.card{border-radius:4px 12px 12px 4px;padding:16px 16px 14px 26px;
+  background-image:linear-gradient(90deg,transparent 12px,var(--shu) 12px,var(--shu) 13px,transparent 13px,transparent 15px,var(--shu) 15px,var(--shu) 16px,transparent 16px)}
+.card>p.small:first-child,#home>p.small{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-family:var(--mincho);font-weight:700;font-size:13.5px;letter-spacing:.16em;color:var(--ink)}
+.card>p.small:first-child::after,#home>p.small::after{content:"";flex:1;height:4px;border-top:1px solid var(--shu);border-bottom:1px solid var(--shu);opacity:.7}
+#home>p.small{margin:18px 2px 10px}
+
+/* 金額・得点は帳簿の数字 */
+.big-num,.score,.mtime,.pct,#cres,#cexp,.badge,.fbtn b,.num,.jerow input,.bl{font-variant-numeric:tabular-nums lining-nums}
+.big-num,.score,#cres{font-family:var(--fig);font-weight:400}
+.big-num{font-size:34px;letter-spacing:.01em}
+.big-num small{font-family:var(--mincho);font-weight:700}
+.score-row>div{position:relative;padding-left:2px}
+.score-row>div+div::before{content:"";position:absolute;left:-5px;top:4px;bottom:4px;border-left:1px dotted var(--line)}
+.bar{height:8px;border-radius:0;background:transparent;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:visible}
+.bar i{height:6px;background:repeating-linear-gradient(90deg,var(--accent) 0 6px,color-mix(in srgb,var(--accent) 80%,#fff) 6px 7px)}
+
+/* ---- ボタン ---- */
+.big{border-radius:8px;font-family:var(--mincho);letter-spacing:.12em;background:var(--cover);color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(201,165,90,.45),0 2px 0 var(--cover2)}
+.big:active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 0 0 1px rgba(201,165,90,.45)}
+.big.sec{background:var(--card);color:var(--accent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 35%,transparent)}
+.big.cnt{white-space:nowrap;font-family:inherit;letter-spacing:0}
+.big.cnt b,.chip b{background:var(--accent-soft);color:var(--accent)}
+@media (prefers-color-scheme:dark){.big{color:var(--gold2)}}
+
+/* ---- 分野：元帳の口座（勘定科目の見出しに朱の下線） ---- */
+.fbox{border-radius:4px 12px 12px 4px;padding:12px 12px 10px}
+.fname{font-family:var(--mincho);font-size:16px;letter-spacing:.08em;padding-bottom:6px;margin-bottom:10px;border-bottom:3px double color-mix(in srgb,var(--shu) 60%,transparent)}
+.fname small{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;letter-spacing:0;margin-top:2px}
+.fbtn{border-radius:6px;background:var(--accent-soft)}
+.chip{border-radius:6px;background:var(--card)}
+.trow{border-radius:4px 10px 10px 4px;box-shadow:inset 3px 0 0 var(--shu)}
+
+/* ---- 問題：判定は朱肉の印 ---- */
+.meta{font-family:var(--mincho);letter-spacing:.06em}
+.qtext{line-height:1.8}
+.choice{border-radius:8px;background-image:linear-gradient(transparent calc(100% - 1px),var(--rule) calc(100% - 1px))}
+.choice.sel{box-shadow:inset 3px 0 0 var(--accent)}
+.exp{position:relative;border-radius:4px 10px 10px 4px;padding-right:66px;min-height:72px;background-image:repeating-linear-gradient(transparent 0 25px,var(--rule) 25px 26px)}
+.exp::after{content:"";position:absolute;right:10px;top:10px;width:50px;height:50px;transform:rotate(-12deg);pointer-events:none;background:center/contain no-repeat}
+.exp.ok::after{background-image:url(../img/ok.svg)}
+.exp.ng::after{background-image:url(../img/ng.svg)}
+.exp b.v{font-family:var(--mincho);letter-spacing:.12em}
+.mark.on{border-color:var(--gold);background:#fbf1d6;color:#7a5a12}
+@media (prefers-color-scheme:dark){.mark.on{background:#3a2f17;color:var(--gold2)}}
+
+/* 仕訳の入力欄・T勘定・試算表：帳簿の罫線 */
+.jeh{font-family:var(--mincho);letter-spacing:.14em;color:var(--shu)}
+.jerow select,.jerow input,.fillq select,.fillq input{border-radius:6px;background:var(--card)}
+.jerow input,.bl{font-family:var(--fig)}
+.tac caption{font-family:var(--mincho);letter-spacing:.14em;border-bottom:2px solid var(--shu)}
+.tac .mid{border-left:2px solid var(--shu)}
+.tb tr.tot td{border-top:none;border-bottom:3px double var(--shu);box-shadow:inset 0 1px 0 var(--ink)}
+.qt th{font-family:var(--mincho)}
+.doc{background:var(--card);border-color:color-mix(in srgb,var(--sub) 60%,transparent);box-shadow:4px 4px 0 var(--line)}
+.doct{font-family:var(--mincho);color:var(--shu)}
+
+/* ---- 模試 ---- */
+.mtime{font-family:var(--fig);font-size:20px;color:var(--accent)}
+.pal button{border-radius:4px;font-family:var(--fig)}
+.pal button.done{background:var(--cover);color:var(--gold2);border-color:var(--cover)}
+.trend{border-bottom:3px double var(--ink)}
+.trend i{background:var(--shu);opacity:.65}.trend i.ok{background:var(--accent);opacity:.9}
+.line60{border-top:1.5px dashed var(--shu)}
+.subtabs button{font-family:var(--mincho);letter-spacing:.08em;border-radius:6px}
+.subtabs button.on{background:var(--cover);color:var(--gold2);border-color:var(--cover)}
+
+/* ---- 電卓：そろばんの珠のようなキー ---- */
+.sheet-in{border-radius:16px 16px 0 0;background:var(--card);border-top:3px double var(--shu)}
+.cdisp{background:var(--cover);color:var(--gold2);border-radius:8px;box-shadow:inset 0 0 0 1px rgba(201,165,90,.4)}
+#cres{color:var(--gold2);font-size:28px}
+.keys button{border-radius:999px;background:var(--bg);font-family:var(--fig);font-weight:400;font-size:19px}
+.keys button.eq{background:var(--shu);border-color:var(--shu);color:#fff}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.row .big{letter-spacing:.04em}
