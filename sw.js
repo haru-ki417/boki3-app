@@ -1,8 +1,8 @@
 // オフラインで使うためのサービスワーカー
 // まず保存してある版を表示し、つながっていれば裏で最新版を取りに行く（次に開いたときに新しい版になる）
-const CACHE = "boki3-v4";
+const CACHE = "boki3-v5";
 const FILES = [
-  "./css/theme.css", "./img/mark.svg", "./img/ng.svg", "./img/ok.svg", "./img/seal.svg", "./fonts/dm-serif-display-latin-400-normal.woff2",
+  "./css/theme.css", "./css/wide.css", "./js/keys.js", "./img/mark.svg", "./img/ng.svg", "./img/ok.svg", "./img/seal.svg", "./fonts/dm-serif-display-latin-400-normal.woff2",
   "./", "./index.html", "./manifest.webmanifest",
   "./css/style.css", "./js/util.js", "./js/topics.js", "./js/journal.js", "./js/part2.js", "./js/part3.js", "./js/questions.js", "./js/widgets.js", "./js/app.js",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"
