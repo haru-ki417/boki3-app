@@ -117,5 +117,13 @@ for (const m of read("index.html").matchAll(/(?:href|src)="([^"]+)"/g)) ok(exist
 const scripts = [...read("index.html").matchAll(/src="js\/([^"]+)"/g)].map(m => m[1]);
 for (const s of scripts) ok(sw.includes(`./js/${s}`), `sw.js に js/${s} がない`);
 
+// 新しい版に切り替わるとき、自分の古い保存分だけを消し、ほかのアプリの保存分には触らない
+{
+  const on = {}, now = sw.match(/const CACHE = "([^"]+)"/)[1], old = now.replace(/v\d+$/, "v0"), store = new Set([now, old, "other-app-v1"]);
+  new Function("self", "caches", sw)({ addEventListener: (k, f) => { on[k] = f; }, clients: { claim() {} } }, { keys: async () => [...store], delete: async k => store.delete(k) });
+  let done; on.activate({ waitUntil: p => { done = p; } }); await done;
+  ok(store.has(now) && store.has("other-app-v1") && !store.has(old), "sw.js：ほかのアプリの保存分を消しているか、自分の古い保存分が残っている");
+}
+
 console.log(failed ? `\n失敗 ${failed} 件` : "\nすべて OK");
 process.exit(failed ? 1 : 0);
